@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, MapPin, CreditCard, ChevronRight, Ticket, CheckCircle2 } from 'lucide-react';
+import { ArrowLeft, MapPin, CreditCard, ChevronRight, Ticket, CheckCircle2, AlertCircle } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { cn } from '../lib/utils';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 
 export default function Checkout() {
   const { cart, placeOrder, addresses, paymentMethods } = useApp();
@@ -12,6 +12,7 @@ export default function Checkout() {
   const [isApplied, setIsApplied] = useState(false);
   const [selectedAddress, setSelectedAddress] = useState(addresses[0]?.id || '');
   const [selectedPayment, setSelectedPayment] = useState(paymentMethods[0]?.id || '');
+  const [error, setError] = useState<string | null>(null);
 
   const subtotal = cart.reduce((acc, item) => acc + item.price * item.quantity, 0);
   const deliveryFee = 40;
@@ -21,16 +22,30 @@ export default function Checkout() {
   const handleApplyCoupon = () => {
     if (coupon.toUpperCase() === 'FLAT50') {
       setIsApplied(true);
+      setError(null);
     } else {
-      alert('Invalid coupon. Try FLAT50');
+      setError('Invalid coupon. Try FLAT50');
+      setTimeout(() => setError(null), 3000);
     }
   };
 
   const handlePlaceOrder = () => {
-    if (!selectedAddress || !selectedPayment) {
-      alert('Please select address and payment method');
+    if (!selectedAddress) {
+      setError('Please select a delivery address');
+      setTimeout(() => setError(null), 3000);
       return;
     }
+    if (!selectedPayment) {
+      setError('Please select a payment method');
+      setTimeout(() => setError(null), 3000);
+      return;
+    }
+    if (cart.length === 0) {
+      setError('Your cart is empty');
+      setTimeout(() => navigate('/'), 2000);
+      return;
+    }
+    
     placeOrder();
     navigate('/order-success');
   };
@@ -146,6 +161,20 @@ export default function Checkout() {
             <span className="font-black uppercase tracking-tighter">Total Amount</span>
             <span className="text-brand-primary font-black">₹{total}</span>
           </div>
+          
+          <AnimatePresence>
+            {error && (
+              <motion.div 
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 10 }}
+                className="bg-red-500/20 border border-red-500/50 rounded-2xl p-4 flex items-center gap-3 text-red-200 text-xs font-bold"
+              >
+                <AlertCircle size={16} />
+                {error}
+              </motion.div>
+            )}
+          </AnimatePresence>
           
           <button 
             onClick={handlePlaceOrder}

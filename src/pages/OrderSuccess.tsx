@@ -1,11 +1,16 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { CheckCircle2, ArrowRight, ShoppingBag, Sparkles, Pizza, Coffee, Soup } from 'lucide-react';
+import { CheckCircle2, ArrowRight, ShoppingBag, Sparkles, Pizza, Coffee, Soup, MapPin, Phone, User } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { useApp } from '../context/AppContext';
 
 export default function OrderSuccess() {
+  const { orders } = useApp();
+  const latestOrder = orders[0];
+  const restaurantName = latestOrder?.items[0]?.restaurantName || 'Restaurant';
+
   return (
-    <div className="min-h-screen bg-brand-cream flex flex-col items-center justify-center p-6 text-center overflow-hidden relative">
+    <div className="min-h-screen bg-brand-cream flex flex-col items-center justify-center p-6 text-center overflow-hidden relative pb-32">
       {/* Background Decorations */}
       <div className="absolute inset-0 pointer-events-none">
         {[Pizza, Coffee, Soup, Sparkles].map((Icon, i) => (
@@ -53,9 +58,50 @@ export default function OrderSuccess() {
         className="relative z-10"
       >
         <h1 className="text-4xl font-black text-brand-dark mb-4">Order <span className="text-brand-primary italic">Placed!</span></h1>
-        <p className="text-brand-dark/60 mb-12 max-w-xs mx-auto leading-relaxed font-medium">
-          Your gourmet selection is being prepared with care. We'll notify you when it's on the way.
+        <p className="text-brand-dark/60 mb-8 max-w-xs mx-auto leading-relaxed font-medium">
+          Your gourmet selection is being prepared with care.
         </p>
+      </motion.div>
+
+      {/* Restaurant & Rider Info */}
+      <motion.div 
+        initial={{ opacity: 0, scale: 0.9 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ delay: 0.4 }}
+        className="w-full max-w-sm bg-white rounded-[40px] p-6 shadow-2xl border border-brand-dark/5 mb-12 relative z-10 space-y-6"
+      >
+        <div className="flex items-center gap-4 text-left">
+          <div className="w-14 h-14 bg-brand-primary/10 rounded-2xl flex items-center justify-center text-brand-primary">
+            <ShoppingBag size={28} />
+          </div>
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-widest text-brand-dark/40">Preparing at</p>
+            <h3 className="text-lg font-black text-brand-dark">{restaurantName}</h3>
+          </div>
+        </div>
+
+        <div className="h-px bg-brand-dark/5 w-full"></div>
+
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-4 text-left">
+            <div className="w-14 h-14 bg-brand-accent/20 rounded-2xl flex items-center justify-center text-brand-dark overflow-hidden">
+              <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Rider" alt="Rider" className="w-full h-full object-cover" />
+            </div>
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-widest text-brand-dark/40">Your Rider</p>
+              <h3 className="text-lg font-black text-brand-dark">Rahul Sharma</h3>
+              <div className="flex items-center gap-1 text-[10px] font-bold text-green-500 uppercase tracking-widest">
+                <div className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></div>
+                On the way
+              </div>
+            </div>
+          </div>
+          <div className="flex gap-2">
+            <button className="w-10 h-10 bg-brand-dark text-white rounded-xl flex items-center justify-center shadow-lg active:scale-90 transition-transform">
+              <Phone size={18} />
+            </button>
+          </div>
+        </div>
       </motion.div>
 
       <div className="w-full space-y-4 max-w-xs relative z-10">

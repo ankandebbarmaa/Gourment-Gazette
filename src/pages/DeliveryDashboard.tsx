@@ -1,14 +1,16 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Truck, MapPin, TrendingUp, Settings, LogOut, Navigation, Package, CheckCircle, Power, User } from 'lucide-react';
+import { Truck, MapPin, TrendingUp, Settings, LogOut, Navigation, Package, CheckCircle, Power, User, BarChart3 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { useNavigate } from 'react-router-dom';
 import { cn } from '../lib/utils';
+import AnalyticsModal from '../components/AnalyticsModal';
 
 export default function DeliveryDashboard() {
   const { user, logout, isOnline, toggleOnline, stats } = useApp();
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<'home' | 'profile'>('home');
+  const [showAnalytics, setShowAnalytics] = useState(false);
 
   const handleLogout = () => {
     logout();
@@ -92,6 +94,12 @@ export default function DeliveryDashboard() {
                 >
                   <Power size={18} />
                   {isOnline ? 'ONLINE' : 'OFFLINE'}
+                </button>
+                <button 
+                  onClick={() => setShowAnalytics(true)}
+                  className="flex-1 md:flex-none bg-brand-dark text-white px-6 py-3 rounded-full font-bold text-sm flex items-center justify-center gap-2 shadow-lg active:scale-95 transition-transform"
+                >
+                  <BarChart3 size={18} /> ANALYTICS
                 </button>
               </div>
             </header>
@@ -186,6 +194,11 @@ export default function DeliveryDashboard() {
           </div>
         )}
       </main>
+      <AnimatePresence>
+        {showAnalytics && (
+          <AnalyticsModal onClose={() => setShowAnalytics(false)} role={user?.role} />
+        )}
+      </AnimatePresence>
     </div>
   );
 }

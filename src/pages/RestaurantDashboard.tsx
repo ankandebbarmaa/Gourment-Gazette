@@ -1,15 +1,17 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { UtensilsCrossed, Package, TrendingUp, Settings, LogOut, Plus, Clock, CheckCircle, Power, X, Image as ImageIcon, User } from 'lucide-react';
+import { UtensilsCrossed, Package, TrendingUp, Settings, LogOut, Plus, Clock, CheckCircle, Power, X, Image as ImageIcon, User, BarChart3 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { useNavigate } from 'react-router-dom';
 import { cn } from '../lib/utils';
+import AnalyticsModal from '../components/AnalyticsModal';
 
 export default function RestaurantDashboard() {
   const { user, logout, isOnline, toggleOnline, stats, restaurantMenu, addMenuItem } = useApp();
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<'home' | 'profile'>('home');
   const [showAddModal, setShowAddModal] = useState(false);
+  const [showAnalytics, setShowAnalytics] = useState(false);
   const [newItem, setNewItem] = useState({
     name: '',
     description: '',
@@ -113,6 +115,12 @@ export default function RestaurantDashboard() {
                 >
                   <Power size={18} />
                   {isOnline ? 'ONLINE' : 'OFFLINE'}
+                </button>
+                <button 
+                  onClick={() => setShowAnalytics(true)}
+                  className="flex-1 md:flex-none bg-brand-dark text-white px-6 py-3 rounded-full font-bold text-sm flex items-center justify-center gap-2 shadow-lg active:scale-95 transition-transform"
+                >
+                  <BarChart3 size={18} /> ANALYTICS
                 </button>
                 <button 
                   onClick={() => setShowAddModal(true)}
@@ -284,6 +292,9 @@ export default function RestaurantDashboard() {
               </form>
             </motion.div>
           </div>
+        )}
+        {showAnalytics && (
+          <AnalyticsModal onClose={() => setShowAnalytics(false)} role={user?.role} />
         )}
       </AnimatePresence>
     </div>

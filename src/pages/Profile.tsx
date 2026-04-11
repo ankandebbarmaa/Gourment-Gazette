@@ -1,18 +1,20 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { User, LogOut, ShoppingBag, MapPin, CreditCard, ChevronRight, Settings, Bell, Star, Edit2, X, Check, Plus, Trash2, HelpCircle, Gift, Info, Shield, Smartphone, Landmark, Building2, Home as HomeIcon } from 'lucide-react';
+import { User, LogOut, ShoppingBag, MapPin, CreditCard, ChevronRight, Settings, Bell, Star, Edit2, X, Check, Plus, Trash2, HelpCircle, Gift, Info, Shield, Smartphone, Landmark, Building2, Home as HomeIcon, BarChart3, TrendingUp, DollarSign, Package, Clock as ClockIcon, Power } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { cn } from '../lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
+import AnalyticsModal from '../components/AnalyticsModal';
 
 export default function Profile() {
-  const { user, logout, orders, updateUser, addresses, removeAddress, addAddress, paymentMethods, removePaymentMethod, addPaymentMethod } = useApp();
+  const { user, logout, orders, updateUser, addresses, removeAddress, addAddress, paymentMethods, removePaymentMethod, addPaymentMethod, isOnline, toggleOnline, stats, restaurantMenu } = useApp();
   const navigate = useNavigate();
   const [isEditing, setIsEditing] = useState(false);
   const [newName, setNewName] = useState(user?.name || '');
   const [newGender, setNewGender] = useState(user?.gender || 'male');
   const [showAddressModal, setShowAddressModal] = useState(false);
   const [showPaymentModal, setShowPaymentModal] = useState(false);
+  const [showAnalytics, setShowAnalytics] = useState(false);
 
   const handleLogout = () => {
     logout();
@@ -121,131 +123,296 @@ export default function Profile() {
                 </button>
               </div>
               <p className="text-brand-primary text-xs font-bold uppercase tracking-[0.3em] mb-2">{user?.role}</p>
-              <p className="text-white/40 text-[10px] font-bold uppercase tracking-[0.2em]">{user?.email}</p>
+              <div className="flex items-center justify-center gap-4 mt-4">
+                {(user?.role === 'restaurant' || user?.role === 'delivery') && (
+                  <button 
+                    onClick={toggleOnline}
+                    className={cn(
+                      "flex items-center gap-2 px-4 py-2 rounded-full text-[10px] font-black uppercase tracking-widest transition-all",
+                      isOnline ? "bg-green-500 text-white shadow-lg shadow-green-500/20" : "bg-white/10 text-white/40"
+                    )}
+                  >
+                    <Power size={12} />
+                    {isOnline ? 'Online' : 'Offline'}
+                  </button>
+                )}
+                <p className="text-white/40 text-[10px] font-bold uppercase tracking-[0.2em]">{user?.email}</p>
+              </div>
             </div>
           )}
         </div>
       </header>
 
       <div className="px-6 -mt-12 relative z-20 space-y-8 max-w-3xl mx-auto w-full">
-        {/* Stats */}
+        {/* Role-Specific Stats */}
         <div className="bg-white rounded-[40px] p-8 flex justify-around shadow-2xl shadow-brand-dark/5 border border-brand-dark/5 relative overflow-hidden group">
           <div className="absolute inset-0 bg-gradient-to-br from-brand-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
-          <StatItem label="Orders" value={orders.length} color="text-blue-500" />
-          <div className="w-px h-12 bg-brand-dark/5 self-center"></div>
-          <StatItem label="Points" value="1,240" color="text-orange-500" />
-          <div className="w-px h-12 bg-brand-dark/5 self-center"></div>
-          <StatItem label="Reviews" value="12" color="text-green-500" />
+          {user?.role === 'customer' ? (
+            <>
+              <StatItem label="Orders" value={orders.length} color="text-blue-500" />
+              <div className="w-px h-12 bg-brand-dark/5 self-center"></div>
+              <StatItem label="Points" value="1,240" color="text-orange-500" />
+              <div className="w-px h-12 bg-brand-dark/5 self-center"></div>
+              <StatItem label="Reviews" value="12" color="text-green-500" />
+            </>
+          ) : user?.role === 'restaurant' ? (
+            <>
+              <StatItem label="Total Earnings" value={`₹${stats.earnings || '45,200'}`} color="text-green-600" />
+              <div className="w-px h-12 bg-brand-dark/5 self-center"></div>
+              <StatItem label="Orders Today" value={stats.orders || '24'} color="text-brand-primary" />
+              <div className="w-px h-12 bg-brand-dark/5 self-center"></div>
+              <StatItem label="Rating" value="4.8" color="text-orange-500" />
+            </>
+          ) : (
+            <>
+              <StatItem label="Earnings" value={`₹${stats.earnings || '1,250'}`} color="text-green-600" />
+              <div className="w-px h-12 bg-brand-dark/5 self-center"></div>
+              <StatItem label="Deliveries" value={stats.deliveries || '15'} color="text-blue-500" />
+              <div className="w-px h-12 bg-brand-dark/5 self-center"></div>
+              <StatItem label="Rating" value="4.9" color="text-orange-500" />
+            </>
+          )}
         </div>
 
         {/* Quick Actions */}
         <div className="grid grid-cols-2 gap-4">
-          <button className="bg-brand-primary/10 p-6 rounded-[32px] border border-brand-primary/20 flex flex-col items-center gap-3 group active:scale-95 transition-all">
-            <div className="w-12 h-12 bg-brand-primary rounded-2xl flex items-center justify-center text-white shadow-lg group-hover:rotate-12 transition-transform">
-              <Gift size={24} />
-            </div>
-            <span className="text-xs font-black text-brand-primary uppercase tracking-widest">Refer & Earn</span>
-          </button>
-          <button className="bg-brand-accent/20 p-6 rounded-[32px] border border-brand-accent/30 flex flex-col items-center gap-3 group active:scale-95 transition-all">
-            <div className="w-12 h-12 bg-brand-accent rounded-2xl flex items-center justify-center text-brand-dark shadow-lg group-hover:-rotate-12 transition-transform">
-              <HelpCircle size={24} />
-            </div>
-            <span className="text-xs font-black text-brand-dark uppercase tracking-widest">Help Center</span>
-          </button>
+          {user?.role === 'customer' ? (
+            <>
+              <button className="bg-brand-primary/10 p-6 rounded-[32px] border border-brand-primary/20 flex flex-col items-center gap-3 group active:scale-95 transition-all">
+                <div className="w-12 h-12 bg-brand-primary rounded-2xl flex items-center justify-center text-white shadow-lg group-hover:rotate-12 transition-transform">
+                  <Gift size={24} />
+                </div>
+                <span className="text-xs font-black text-brand-primary uppercase tracking-widest">Refer & Earn</span>
+              </button>
+              <button className="bg-brand-accent/20 p-6 rounded-[32px] border border-brand-accent/30 flex flex-col items-center gap-3 group active:scale-95 transition-all">
+                <div className="w-12 h-12 bg-brand-accent rounded-2xl flex items-center justify-center text-brand-dark shadow-lg group-hover:-rotate-12 transition-transform">
+                  <HelpCircle size={24} />
+                </div>
+                <span className="text-xs font-black text-brand-dark uppercase tracking-widest">Help Center</span>
+              </button>
+            </>
+          ) : (
+            <>
+              <button 
+                onClick={() => setShowAnalytics(true)}
+                className="bg-brand-primary/10 p-6 rounded-[32px] border border-brand-primary/20 flex flex-col items-center gap-3 group active:scale-95 transition-all"
+              >
+                <div className="w-12 h-12 bg-brand-primary rounded-2xl flex items-center justify-center text-white shadow-lg group-hover:rotate-12 transition-transform">
+                  <BarChart3 size={24} />
+                </div>
+                <span className="text-xs font-black text-brand-primary uppercase tracking-widest">Analytics</span>
+              </button>
+              <button className="bg-brand-accent/20 p-6 rounded-[32px] border border-brand-accent/30 flex flex-col items-center gap-3 group active:scale-95 transition-all">
+                <div className="w-12 h-12 bg-brand-accent rounded-2xl flex items-center justify-center text-brand-dark shadow-lg group-hover:-rotate-12 transition-transform">
+                  <TrendingUp size={24} />
+                </div>
+                <span className="text-xs font-black text-brand-dark uppercase tracking-widest">Growth</span>
+              </button>
+            </>
+          )}
         </div>
 
-        {/* Recent Orders */}
-        <section>
-          <div className="flex justify-between items-end mb-4">
-            <h2 className="text-[10px] font-bold uppercase tracking-widest text-brand-dark/40">Recent Orders</h2>
-            <button className="text-[10px] font-bold uppercase tracking-widest text-brand-primary">View All</button>
-          </div>
-          <div className="space-y-4">
-            {orders.length === 0 ? (
-              <div className="bg-white rounded-[32px] p-8 text-center border border-brand-dark/5">
-                <p className="text-sm text-brand-dark/40 italic">No orders yet. Start exploring!</p>
+        {/* Role-Specific Sections */}
+        {user?.role === 'customer' ? (
+          <>
+            {/* Recent Orders */}
+            <section>
+              <div className="flex justify-between items-end mb-4">
+                <h2 className="text-[10px] font-bold uppercase tracking-widest text-brand-dark/40">Recent Orders</h2>
+                <button className="text-[10px] font-bold uppercase tracking-widest text-brand-primary">View All</button>
               </div>
-            ) : (
-              orders.slice(0, 3).map(order => (
-                <div key={order.id} className="bg-white rounded-[32px] p-5 flex items-center justify-between shadow-lg shadow-brand-dark/5 border border-brand-dark/5 group">
-                  <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 bg-brand-accent/30 rounded-2xl flex items-center justify-center text-brand-primary">
-                      <ShoppingBag size={24} />
+              <div className="space-y-4">
+                {orders.length === 0 ? (
+                  <div className="bg-white rounded-[32px] p-8 text-center border border-brand-dark/5">
+                    <p className="text-sm text-brand-dark/40 italic">No orders yet. Start exploring!</p>
+                  </div>
+                ) : (
+                  orders.slice(0, 3).map(order => (
+                    <div key={order.id} className="bg-white rounded-[32px] p-5 flex items-center justify-between shadow-lg shadow-brand-dark/5 border border-brand-dark/5 group">
+                      <div className="flex items-center gap-4">
+                        <div className="w-12 h-12 bg-brand-accent/30 rounded-2xl flex items-center justify-center text-brand-primary">
+                          <ShoppingBag size={24} />
+                        </div>
+                        <div>
+                          <h4 className="font-bold text-brand-dark text-sm">Order #{order.id}</h4>
+                          <p className="text-[10px] text-brand-dark/40 font-medium uppercase tracking-widest">
+                            {new Date(order.date).toLocaleDateString()} • ₹{order.total.toFixed(2)}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className="text-[10px] font-bold text-green-600 bg-green-50 px-3 py-1 rounded-full uppercase tracking-widest">
+                          {order.status}
+                        </span>
+                        <ChevronRight size={16} className="text-brand-dark/20 group-hover:text-brand-primary transition-colors" />
+                      </div>
                     </div>
+                  ))
+                )}
+              </div>
+            </section>
+
+            {/* Addresses */}
+            <section>
+              <div className="flex justify-between items-end mb-4">
+                <h2 className="text-[10px] font-bold uppercase tracking-widest text-brand-dark/40">Saved Addresses</h2>
+                <button onClick={() => setShowAddressModal(true)} className="text-[10px] font-bold uppercase tracking-widest text-brand-primary flex items-center gap-1">
+                  <Plus size={12} /> Add New
+                </button>
+              </div>
+              <div className="space-y-3">
+                {addresses.map(addr => (
+                  <div key={addr.id} className="bg-white rounded-2xl p-4 flex items-center justify-between border border-brand-dark/5 shadow-sm">
+                    <div className="flex items-center gap-4">
+                      <div className="w-10 h-10 bg-brand-accent/20 rounded-xl flex items-center justify-center text-brand-primary">
+                        <MapPin size={20} />
+                      </div>
+                      <div>
+                        <h4 className="text-sm font-bold text-brand-dark">{addr.label}</h4>
+                        <p className="text-[10px] text-brand-dark/40 font-medium truncate max-w-[180px]">{addr.address}</p>
+                      </div>
+                    </div>
+                    <button onClick={() => removeAddress(addr.id)} className="text-red-500/40 hover:text-red-500 transition-colors">
+                      <Trash2 size={16} />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* Payments */}
+            <section>
+              <div className="flex justify-between items-end mb-4">
+                <h2 className="text-[10px] font-bold uppercase tracking-widest text-brand-dark/40">Payment Methods</h2>
+                <button onClick={() => setShowPaymentModal(true)} className="text-[10px] font-bold uppercase tracking-widest text-brand-primary flex items-center gap-1">
+                  <Plus size={12} /> Add New
+                </button>
+              </div>
+              <div className="space-y-3">
+                {paymentMethods.map(pm => (
+                  <div key={pm.id} className="bg-white rounded-2xl p-4 flex items-center justify-between border border-brand-dark/5 shadow-sm">
+                    <div className="flex items-center gap-4">
+                      <div className="w-10 h-10 bg-brand-dark/5 rounded-xl flex items-center justify-center text-brand-dark">
+                        {pm.type === 'card' ? <CreditCard size={20} /> : pm.type === 'upi' ? <Landmark size={20} /> : <Smartphone size={20} />}
+                      </div>
+                      <div>
+                        <h4 className="text-sm font-bold text-brand-dark">{pm.type === 'card' ? `•••• ${pm.last4}` : pm.type === 'upi' ? pm.upiId : pm.appName}</h4>
+                        <p className="text-[10px] text-brand-dark/40 font-medium uppercase tracking-widest">{pm.expiry || 'Connected'}</p>
+                      </div>
+                    </div>
+                    <button onClick={() => removePaymentMethod(pm.id)} className="text-red-500/40 hover:text-red-500 transition-colors">
+                      <Trash2 size={16} />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </section>
+          </>
+        ) : user?.role === 'restaurant' ? (
+          <>
+            {/* Restaurant Menu Management */}
+            <section>
+              <div className="flex justify-between items-end mb-4">
+                <h2 className="text-[10px] font-bold uppercase tracking-widest text-brand-dark/40">Active Menu</h2>
+                <button className="text-[10px] font-bold uppercase tracking-widest text-brand-primary flex items-center gap-1">
+                  <Plus size={12} /> Add Item
+                </button>
+              </div>
+              <div className="grid grid-cols-1 gap-4">
+                {restaurantMenu.length === 0 ? (
+                  <div className="bg-white rounded-[32px] p-8 text-center border border-brand-dark/5">
+                    <p className="text-sm text-brand-dark/40 italic">No menu items yet. Add your first dish!</p>
+                  </div>
+                ) : (
+                  restaurantMenu.map(item => (
+                    <div key={item.id} className="bg-white rounded-[32px] p-4 flex items-center gap-4 border border-brand-dark/5 shadow-sm">
+                      <img src={item.image} alt={item.name} className="w-20 h-20 rounded-2xl object-cover" />
+                      <div className="flex-1">
+                        <h4 className="font-bold text-brand-dark text-sm">{item.name}</h4>
+                        <p className="text-[10px] text-brand-dark/40 font-medium uppercase tracking-widest mb-2">{item.category}</p>
+                        <p className="text-brand-primary font-black">₹{item.price}</p>
+                      </div>
+                      <div className="flex flex-col gap-2">
+                        <button className="p-2 bg-brand-accent/20 rounded-xl text-brand-dark"><Edit2 size={16} /></button>
+                        <button className="p-2 bg-red-50 rounded-xl text-red-500"><Trash2 size={16} /></button>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            </section>
+
+            {/* Recent Orders for Restaurant */}
+            <section>
+              <div className="flex justify-between items-end mb-4">
+                <h2 className="text-[10px] font-bold uppercase tracking-widest text-brand-dark/40">Incoming Orders</h2>
+                <button className="text-[10px] font-bold uppercase tracking-widest text-brand-primary">History</button>
+              </div>
+              <div className="space-y-4">
+                <div className="bg-white rounded-[32px] p-6 border-2 border-brand-primary/20 shadow-xl shadow-brand-primary/5">
+                  <div className="flex justify-between items-start mb-4">
                     <div>
-                      <h4 className="font-bold text-brand-dark text-sm">Order #{order.id}</h4>
-                      <p className="text-[10px] text-brand-dark/40 font-medium uppercase tracking-widest">
-                        {new Date(order.date).toLocaleDateString()} • ${order.total.toFixed(2)}
-                      </p>
+                      <h4 className="font-black text-brand-dark">Order #ZST-902</h4>
+                      <p className="text-[10px] font-bold text-brand-dark/40 uppercase tracking-widest">2 items • ₹840.00</p>
                     </div>
+                    <span className="px-3 py-1 bg-brand-primary/10 text-brand-primary text-[10px] font-black rounded-full uppercase tracking-widest">New</span>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-bold text-green-600 bg-green-50 px-3 py-1 rounded-full uppercase tracking-widest">
-                      {order.status}
-                    </span>
-                    <ChevronRight size={16} className="text-brand-dark/20 group-hover:text-brand-primary transition-colors" />
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
-        </section>
-
-        {/* Addresses */}
-        <section>
-          <div className="flex justify-between items-end mb-4">
-            <h2 className="text-[10px] font-bold uppercase tracking-widest text-brand-dark/40">Saved Addresses</h2>
-            <button onClick={() => setShowAddressModal(true)} className="text-[10px] font-bold uppercase tracking-widest text-brand-primary flex items-center gap-1">
-              <Plus size={12} /> Add New
-            </button>
-          </div>
-          <div className="space-y-3">
-            {addresses.map(addr => (
-              <div key={addr.id} className="bg-white rounded-2xl p-4 flex items-center justify-between border border-brand-dark/5 shadow-sm">
-                <div className="flex items-center gap-4">
-                  <div className="w-10 h-10 bg-brand-accent/20 rounded-xl flex items-center justify-center text-brand-primary">
-                    <MapPin size={20} />
-                  </div>
-                  <div>
-                    <h4 className="text-sm font-bold text-brand-dark">{addr.label}</h4>
-                    <p className="text-[10px] text-brand-dark/40 font-medium truncate max-w-[180px]">{addr.address}</p>
+                  <div className="flex gap-2">
+                    <button className="flex-1 py-3 bg-brand-primary text-white rounded-xl font-bold text-xs active:scale-95 transition-transform">Accept</button>
+                    <button className="flex-1 py-3 bg-brand-dark/5 text-brand-dark/40 rounded-xl font-bold text-xs active:scale-95 transition-transform">Decline</button>
                   </div>
                 </div>
-                <button onClick={() => removeAddress(addr.id)} className="text-red-500/40 hover:text-red-500 transition-colors">
-                  <Trash2 size={16} />
-                </button>
               </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Payments */}
-        <section>
-          <div className="flex justify-between items-end mb-4">
-            <h2 className="text-[10px] font-bold uppercase tracking-widest text-brand-dark/40">Payment Methods</h2>
-            <button onClick={() => setShowPaymentModal(true)} className="text-[10px] font-bold uppercase tracking-widest text-brand-primary flex items-center gap-1">
-              <Plus size={12} /> Add New
-            </button>
-          </div>
-          <div className="space-y-3">
-            {paymentMethods.map(pm => (
-              <div key={pm.id} className="bg-white rounded-2xl p-4 flex items-center justify-between border border-brand-dark/5 shadow-sm">
-                <div className="flex items-center gap-4">
-                  <div className="w-10 h-10 bg-brand-dark/5 rounded-xl flex items-center justify-center text-brand-dark">
-                    {pm.type === 'card' ? <CreditCard size={20} /> : <img src="https://www.apple.com/favicon.ico" className="w-5 h-5" alt="Apple" />}
-                  </div>
-                  <div>
-                    <h4 className="text-sm font-bold text-brand-dark">{pm.type === 'card' ? `•••• ${pm.last4}` : 'Apple Pay'}</h4>
-                    <p className="text-[10px] text-brand-dark/40 font-medium uppercase tracking-widest">{pm.expiry || 'Connected'}</p>
-                  </div>
-                </div>
-                <button onClick={() => removePaymentMethod(pm.id)} className="text-red-500/40 hover:text-red-500 transition-colors">
-                  <Trash2 size={16} />
-                </button>
+            </section>
+          </>
+        ) : (
+          <>
+            {/* Delivery Partner Sections */}
+            <section>
+              <div className="flex justify-between items-end mb-4">
+                <h2 className="text-[10px] font-bold uppercase tracking-widest text-brand-dark/40">Active Delivery</h2>
+                <button className="text-[10px] font-bold uppercase tracking-widest text-brand-primary">Map View</button>
               </div>
-            ))}
-          </div>
-        </section>
+              <div className="bg-brand-dark text-white rounded-[40px] p-8 shadow-2xl relative overflow-hidden">
+                <div className="absolute top-0 right-0 p-6 opacity-10"><Package size={80} /></div>
+                <div className="relative z-10">
+                  <p className="text-[10px] font-bold text-brand-primary uppercase tracking-[0.3em] mb-2">Current Task</p>
+                  <h3 className="text-2xl font-black mb-4">Pick up from <span className="text-brand-primary italic">Pizza Hut</span></h3>
+                  <div className="flex items-center gap-3 text-white/60 text-xs mb-6">
+                    <MapPin size={14} />
+                    <span>Andheri East, Mumbai</span>
+                  </div>
+                  <button className="w-full py-4 bg-brand-primary text-white rounded-2xl font-black uppercase tracking-widest text-xs shadow-lg shadow-brand-primary/30 active:scale-95 transition-transform">
+                    Arrived at Restaurant
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <section>
+              <div className="flex justify-between items-end mb-4">
+                <h2 className="text-[10px] font-bold uppercase tracking-widest text-brand-dark/40">Recent Deliveries</h2>
+                <button className="text-[10px] font-bold uppercase tracking-widest text-brand-primary">Earnings History</button>
+              </div>
+              <div className="space-y-4">
+                {[1, 2].map(i => (
+                  <div key={i} className="bg-white rounded-[32px] p-5 flex items-center justify-between border border-brand-dark/5 shadow-sm">
+                    <div className="flex items-center gap-4">
+                      <div className="w-12 h-12 bg-green-50 rounded-2xl flex items-center justify-center text-green-600">
+                        <Check size={24} />
+                      </div>
+                      <div>
+                        <h4 className="font-bold text-brand-dark text-sm">Completed Delivery</h4>
+                        <p className="text-[10px] text-brand-dark/40 font-medium uppercase tracking-widest">Order #ZST-10{i} • ₹65.00 Earned</p>
+                      </div>
+                    </div>
+                    <ChevronRight size={16} className="text-brand-dark/20" />
+                  </div>
+                ))}
+              </div>
+            </section>
+          </>
+        )}
 
         {/* Menu Options */}
         <section className="space-y-3">
@@ -275,6 +442,9 @@ export default function Profile() {
           <SimpleModal title="Add Payment" onClose={() => setShowPaymentModal(false)}>
             <PaymentForm onAdd={(data) => { addPaymentMethod(data); setShowPaymentModal(false); }} />
           </SimpleModal>
+        )}
+        {showAnalytics && (
+          <AnalyticsModal onClose={() => setShowAnalytics(false)} role={user?.role} />
         )}
       </AnimatePresence>
     </div>

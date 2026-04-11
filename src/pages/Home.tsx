@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { Search, MapPin, Star, Clock, Heart, Filter, ArrowRight, ShoppingBag, UtensilsCrossed, X, Plus, Minus, Pizza, Soup, Coffee, Salad, Sandwich, Flame } from 'lucide-react';
+import { Search, MapPin, Star, Clock, Heart, Filter, ArrowRight, ShoppingBag, UtensilsCrossed, X, Plus, Minus, Pizza, Soup, Coffee, Salad, Sandwich, Flame, Bell } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { CATEGORIES, RESTAURANTS, FEATURED_ITEMS, MenuItem } from '../data/mockData';
 import { cn } from '../lib/utils';
@@ -10,6 +10,7 @@ export default function Home() {
   const { wishlist, toggleWishlist, addToCart, cart, updateQuantity, user } = useApp();
   const [activeCategory, setActiveCategory] = useState('all');
   const [selectedFood, setSelectedFood] = useState<MenuItem | null>(null);
+  const [showNotifications, setShowNotifications] = useState(false);
 
   const filteredRestaurants = useMemo(() => {
     return RESTAURANTS.filter(r => {
@@ -51,9 +52,49 @@ export default function Home() {
             </div>
           </div>
         </div>
-        <Link to="/profile" className="w-12 h-12 rounded-2xl overflow-hidden border-2 border-brand-primary/20 shadow-lg active:scale-90 transition-transform bg-white p-0.5">
-          <img src={getAvatar()} alt="Profile" className="w-full h-full object-cover rounded-xl" />
-        </Link>
+        <div className="flex items-center gap-4 relative">
+          <button 
+            onClick={() => setShowNotifications(!showNotifications)}
+            className={cn(
+              "w-12 h-12 bg-white rounded-2xl flex items-center justify-center border-2 shadow-lg active:scale-90 transition-all relative group",
+              showNotifications ? "border-brand-primary text-brand-primary" : "border-brand-primary/5 text-brand-dark/40 hover:text-brand-primary"
+            )}
+          >
+            <Bell size={24} />
+            <span className="absolute top-3 right-3 w-2.5 h-2.5 bg-brand-primary rounded-full border-2 border-white group-hover:animate-ping"></span>
+          </button>
+
+          <AnimatePresence>
+            {showNotifications && (
+              <motion.div 
+                initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                className="absolute top-full right-0 mt-4 w-72 bg-white rounded-[32px] shadow-2xl border border-brand-dark/5 overflow-hidden z-50"
+              >
+                <div className="p-6 text-center">
+                  <div className="w-16 h-16 bg-brand-dark/5 rounded-full flex items-center justify-center mx-auto mb-4 text-brand-dark/20">
+                    <Bell size={32} />
+                  </div>
+                  <h3 className="text-sm font-black text-brand-dark mb-1">No Notifications</h3>
+                  <p className="text-[10px] font-bold text-brand-dark/40 uppercase tracking-widest">You have zero messages</p>
+                </div>
+                <div className="bg-brand-dark/5 p-4 text-center">
+                  <button 
+                    onClick={() => setShowNotifications(false)}
+                    className="text-[10px] font-black text-brand-primary uppercase tracking-widest hover:underline"
+                  >
+                    Close
+                  </button>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          <Link to="/profile" className="w-12 h-12 rounded-2xl overflow-hidden border-2 border-brand-primary/20 shadow-lg active:scale-90 transition-transform bg-white p-0.5">
+            <img src={getAvatar()} alt="Profile" className="w-full h-full object-cover rounded-xl" />
+          </Link>
+        </div>
       </header>
 
       <div className="max-w-7xl mx-auto w-full relative z-10">
