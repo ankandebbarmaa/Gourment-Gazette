@@ -9,7 +9,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 export default function Home() {
   const { wishlist, toggleWishlist, addToCart, cart, updateQuantity, user } = useApp();
   const [activeCategory, setActiveCategory] = useState('all');
-  const [searchQuery, setSearchQuery] = useState('');
   const [selectedFood, setSelectedFood] = useState<MenuItem | null>(null);
 
   const filteredRestaurants = useMemo(() => {
@@ -17,25 +16,9 @@ export default function Home() {
       const matchesCategory = activeCategory === 'all' || 
                             r.category.toLowerCase().includes(activeCategory.toLowerCase()) || 
                             r.menu.some(m => m.category.toLowerCase() === activeCategory.toLowerCase());
-      const matchesSearch = r.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
-                          r.menu.some(m => m.name.toLowerCase().includes(searchQuery.toLowerCase())) ||
-                          r.category.toLowerCase().includes(searchQuery.toLowerCase());
-      return matchesCategory && matchesSearch;
+      return matchesCategory;
     });
-  }, [activeCategory, searchQuery]);
-
-  const searchSuggestions = useMemo(() => {
-    if (!searchQuery) return [];
-    const suggestions = new Set<string>();
-    RESTAURANTS.forEach(r => {
-      if (r.name.toLowerCase().includes(searchQuery.toLowerCase())) suggestions.add(r.name);
-      if (r.category.toLowerCase().includes(searchQuery.toLowerCase())) suggestions.add(r.category);
-      r.menu.forEach(m => {
-        if (m.name.toLowerCase().includes(searchQuery.toLowerCase())) suggestions.add(m.name);
-      });
-    });
-    return Array.from(suggestions).slice(0, 5);
-  }, [searchQuery]);
+  }, [activeCategory]);
 
   const cartCount = cart.reduce((acc, item) => acc + item.quantity, 0);
 
@@ -89,65 +72,39 @@ export default function Home() {
 
         {/* Search Section */}
         <div className="px-6 mb-12 relative">
-          <div className="relative group max-w-2xl mx-auto">
-            <div className="absolute inset-0 bg-brand-primary/10 blur-2xl rounded-[32px] group-focus-within:bg-brand-primary/20 transition-all"></div>
+          <Link to="/search" className="relative group max-w-2xl mx-auto block">
+            <div className="absolute inset-0 bg-brand-primary/10 blur-2xl rounded-[32px] group-hover:bg-brand-primary/20 transition-all"></div>
             <div className="relative">
-              <Search className="absolute left-6 top-1/2 -translate-y-1/2 text-brand-dark/30 group-focus-within:text-brand-primary transition-colors" size={22} />
-              <input 
-                type="text" 
-                placeholder="Search for biryani, pizza, or spice..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-white border-2 border-transparent rounded-[32px] py-6 pl-16 pr-6 text-brand-dark shadow-2xl shadow-brand-dark/5 focus:border-brand-primary/20 outline-none transition-all placeholder:text-brand-dark/20 text-lg"
-              />
+              <Search className="absolute left-6 top-1/2 -translate-y-1/2 text-brand-dark/30 group-hover:text-brand-primary transition-colors" size={22} />
+              <div className="w-full bg-white border-2 border-transparent rounded-[32px] py-6 pl-16 pr-6 text-brand-dark/40 shadow-2xl shadow-brand-dark/5 text-lg font-medium">
+                Search for biryani, pizza, or spice...
+              </div>
               <button className="absolute right-4 top-1/2 -translate-y-1/2 w-12 h-12 bg-brand-dark text-white rounded-2xl flex items-center justify-center shadow-lg active:scale-90 transition-transform">
                 <Filter size={20} />
               </button>
             </div>
-          </div>
-
-          {/* Search Suggestions */}
-          <AnimatePresence>
-            {searchSuggestions.length > 0 && (
-              <motion.div 
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                className="absolute left-6 right-6 top-full mt-2 bg-white rounded-[32px] shadow-2xl z-50 overflow-hidden border border-brand-dark/5 max-w-2xl mx-auto"
-              >
-                {searchSuggestions.map((s, i) => (
-                  <button 
-                    key={i}
-                    onClick={() => setSearchQuery(s)}
-                    className="w-full px-6 py-4 text-left text-sm font-medium text-brand-dark hover:bg-brand-accent/10 flex items-center gap-3 border-b border-brand-dark/5 last:border-0"
-                  >
-                    <Search size={14} className="text-brand-dark/30" />
-                    {s}
-                  </button>
-                ))}
-              </motion.div>
-            )}
-          </AnimatePresence>
+          </Link>
         </div>
 
         {/* Categories */}
-        <div className="mb-10">
-          <div className="px-6 mb-4 flex justify-between items-end">
-            <h3 className="text-sm font-bold uppercase tracking-widest text-brand-dark/40">Explore Categories</h3>
+        <div className="mb-12">
+          <div className="px-6 mb-6 text-center">
+            <h3 className="text-[10px] font-bold uppercase tracking-[0.3em] text-brand-primary mb-1">Explore</h3>
+            <h2 className="text-3xl font-black text-brand-dark leading-none">Categories</h2>
           </div>
-          <div className="flex gap-4 overflow-x-auto px-6 hide-scrollbar justify-start">
+          <div className="flex gap-6 overflow-x-auto px-6 hide-scrollbar justify-center">
             <button 
               onClick={() => setActiveCategory('all')}
               className={cn(
                 "flex flex-col items-center gap-3 shrink-0 transition-all",
-                activeCategory === 'all' ? "scale-110" : "opacity-60 grayscale"
+                activeCategory === 'all' ? "scale-110" : "opacity-60 grayscale hover:opacity-100 hover:grayscale-0"
               )}
             >
               <div className={cn(
-                "w-16 h-16 rounded-[24px] flex items-center justify-center shadow-lg transition-all",
-                activeCategory === 'all' ? "bg-brand-primary text-white ring-4 ring-brand-primary/20" : "bg-white text-brand-dark"
+                "w-20 h-20 rounded-[28px] flex items-center justify-center shadow-xl transition-all duration-500",
+                activeCategory === 'all' ? "bg-brand-primary text-white ring-8 ring-brand-primary/10" : "bg-white text-brand-dark"
               )}>
-                <UtensilsCrossed size={24} />
+                <UtensilsCrossed size={28} />
               </div>
               <span className="text-[10px] font-bold uppercase tracking-widest">All</span>
             </button>
@@ -157,12 +114,12 @@ export default function Home() {
                 onClick={() => setActiveCategory(cat.id)}
                 className={cn(
                   "flex flex-col items-center gap-3 shrink-0 transition-all",
-                  activeCategory === cat.id ? "scale-110" : "opacity-60 grayscale"
+                  activeCategory === cat.id ? "scale-110" : "opacity-60 grayscale hover:opacity-100 hover:grayscale-0"
                 )}
               >
                 <div className={cn(
-                  "w-16 h-16 rounded-[24px] flex items-center justify-center shadow-lg transition-all",
-                  activeCategory === cat.id ? "bg-brand-primary text-white ring-4 ring-brand-primary/20" : "bg-white text-brand-dark"
+                  "w-20 h-20 rounded-[28px] flex items-center justify-center shadow-xl transition-all duration-500",
+                  activeCategory === cat.id ? "bg-brand-primary text-white ring-8 ring-brand-primary/10" : "bg-white text-brand-dark"
                 )}>
                   {cat.icon}
                 </div>

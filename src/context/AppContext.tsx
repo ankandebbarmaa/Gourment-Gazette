@@ -19,14 +19,21 @@ interface Address {
   id: string;
   label: string;
   address: string;
+  floor?: string;
+  building?: string;
+  road?: string;
+  state?: string;
+  landmark?: string;
   isDefault: boolean;
 }
 
 interface PaymentMethod {
   id: string;
-  type: 'card' | 'apple' | 'google';
+  type: 'card' | 'apple' | 'google' | 'upi' | 'app';
   last4?: string;
   expiry?: string;
+  upiId?: string;
+  appName?: string;
   isDefault: boolean;
 }
 

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { User, LogOut, ShoppingBag, MapPin, CreditCard, ChevronRight, Settings, Bell, Star, Edit2, X, Check, Plus, Trash2 } from 'lucide-react';
+import { User, LogOut, ShoppingBag, MapPin, CreditCard, ChevronRight, Settings, Bell, Star, Edit2, X, Check, Plus, Trash2, HelpCircle, Gift, Info, Shield, Smartphone, Landmark, Building2, Home as HomeIcon } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { cn } from '../lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -35,8 +35,28 @@ export default function Profile() {
   return (
     <div className="min-h-screen bg-brand-cream pb-32">
       <header className="p-8 bg-brand-dark text-white rounded-b-[60px] shadow-2xl relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-64 h-64 bg-brand-primary/20 rounded-full -mr-32 -mt-32 blur-[100px] animate-pulse"></div>
-        <div className="absolute bottom-0 left-0 w-64 h-64 bg-brand-accent/10 rounded-full -ml-32 -mb-32 blur-[100px]"></div>
+        {/* Decorative Background Elements */}
+        <div className="absolute top-0 right-0 w-96 h-96 bg-brand-primary/20 rounded-full -mr-48 -mt-48 blur-[100px] animate-pulse"></div>
+        <div className="absolute bottom-0 left-0 w-96 h-96 bg-brand-accent/10 rounded-full -ml-48 -mb-48 blur-[100px]"></div>
+        <div className="absolute top-1/2 left-1/4 w-32 h-32 bg-white/5 rounded-full blur-2xl"></div>
+        <div className="absolute top-1/4 right-1/3 w-16 h-16 bg-brand-primary/10 rounded-full blur-xl"></div>
+        
+        {/* Floating Shapes */}
+        <motion.div 
+          animate={{ rotate: 360 }} 
+          transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+          className="absolute top-10 left-10 opacity-10"
+        >
+          <Plus size={40} className="text-white" />
+        </motion.div>
+        <motion.div 
+          animate={{ y: [0, 20, 0] }} 
+          transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
+          className="absolute bottom-20 right-20 opacity-10"
+        >
+          <Star size={60} className="text-brand-primary" />
+        </motion.div>
+        <div className="absolute top-0 left-0 w-full h-full opacity-[0.03] pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle at 2px 2px, white 1px, transparent 0)', backgroundSize: '40px 40px' }}></div>
         
         <div className="relative z-10 flex flex-col items-center py-10">
           <motion.div 
@@ -111,11 +131,27 @@ export default function Profile() {
         {/* Stats */}
         <div className="bg-white rounded-[40px] p-8 flex justify-around shadow-2xl shadow-brand-dark/5 border border-brand-dark/5 relative overflow-hidden group">
           <div className="absolute inset-0 bg-gradient-to-br from-brand-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
-          <StatItem label="Orders" value={orders.length} />
+          <StatItem label="Orders" value={orders.length} color="text-blue-500" />
           <div className="w-px h-12 bg-brand-dark/5 self-center"></div>
-          <StatItem label="Points" value="1,240" />
+          <StatItem label="Points" value="1,240" color="text-orange-500" />
           <div className="w-px h-12 bg-brand-dark/5 self-center"></div>
-          <StatItem label="Reviews" value="12" />
+          <StatItem label="Reviews" value="12" color="text-green-500" />
+        </div>
+
+        {/* Quick Actions */}
+        <div className="grid grid-cols-2 gap-4">
+          <button className="bg-brand-primary/10 p-6 rounded-[32px] border border-brand-primary/20 flex flex-col items-center gap-3 group active:scale-95 transition-all">
+            <div className="w-12 h-12 bg-brand-primary rounded-2xl flex items-center justify-center text-white shadow-lg group-hover:rotate-12 transition-transform">
+              <Gift size={24} />
+            </div>
+            <span className="text-xs font-black text-brand-primary uppercase tracking-widest">Refer & Earn</span>
+          </button>
+          <button className="bg-brand-accent/20 p-6 rounded-[32px] border border-brand-accent/30 flex flex-col items-center gap-3 group active:scale-95 transition-all">
+            <div className="w-12 h-12 bg-brand-accent rounded-2xl flex items-center justify-center text-brand-dark shadow-lg group-hover:-rotate-12 transition-transform">
+              <HelpCircle size={24} />
+            </div>
+            <span className="text-xs font-black text-brand-dark uppercase tracking-widest">Help Center</span>
+          </button>
         </div>
 
         {/* Recent Orders */}
@@ -214,11 +250,13 @@ export default function Profile() {
         {/* Menu Options */}
         <section className="space-y-3">
           <h2 className="text-[10px] font-bold uppercase tracking-widest text-brand-dark/40 mb-4">Account Settings</h2>
-          <MenuOption icon={<Bell size={20} />} label="Notifications" />
-          <MenuOption icon={<Settings size={20} />} label="Preferences" />
+          <MenuOption icon={<Bell size={20} />} label="Notifications" color="text-blue-500" />
+          <MenuOption icon={<Settings size={20} />} label="Preferences" color="text-purple-500" />
+          <MenuOption icon={<Shield size={20} />} label="Security & Privacy" color="text-green-500" />
+          <MenuOption icon={<Info size={20} />} label="About Zest" color="text-orange-500" />
           <button 
             onClick={handleLogout}
-            className="w-full bg-red-50 text-red-600 rounded-2xl p-4 flex items-center gap-4 font-bold text-sm active:scale-95 transition-transform"
+            className="w-full bg-red-50 text-red-600 rounded-2xl p-4 flex items-center gap-4 font-bold text-sm active:scale-95 transition-transform border border-red-100"
           >
             <LogOut size={20} />
             Logout
@@ -243,17 +281,17 @@ export default function Profile() {
   );
 }
 
-const StatItem = ({ label, value }: any) => (
+const StatItem = ({ label, value, color }: any) => (
   <div className="text-center">
-    <p className="text-xl font-black text-brand-dark">{value}</p>
+    <p className={cn("text-xl font-black", color || "text-brand-dark")}>{value}</p>
     <p className="text-[10px] font-bold uppercase tracking-widest text-brand-dark/40">{label}</p>
   </div>
 );
 
-const MenuOption = ({ icon, label }: any) => (
+const MenuOption = ({ icon, label, color }: any) => (
   <button className="w-full bg-white rounded-2xl p-4 flex items-center justify-between shadow-sm border border-brand-dark/5 active:scale-[0.98] transition-transform group">
     <div className="flex items-center gap-4">
-      <div className="text-brand-primary">{icon}</div>
+      <div className={cn(color || "text-brand-primary")}>{icon}</div>
       <span className="text-sm font-bold text-brand-dark">{label}</span>
     </div>
     <ChevronRight size={18} className="text-brand-dark/20 group-hover:text-brand-primary transition-colors" />
@@ -274,23 +312,120 @@ const SimpleModal = ({ title, children, onClose }: any) => (
 );
 
 const AddressForm = ({ onAdd }: any) => {
-  const [label, setLabel] = useState('');
-  const [address, setAddress] = useState('');
+  const [formData, setFormData] = useState({
+    label: '',
+    floor: '',
+    building: '',
+    road: '',
+    state: '',
+    landmark: ''
+  });
+
+  const handleSubmit = () => {
+    const fullAddress = `${formData.floor ? formData.floor + ', ' : ''}${formData.building}, ${formData.road}, ${formData.landmark ? 'Near ' + formData.landmark + ', ' : ''}${formData.state}`;
+    onAdd({ 
+      label: formData.label, 
+      address: fullAddress,
+      ...formData,
+      isDefault: false 
+    });
+  };
+
   return (
     <div className="space-y-4">
-      <input value={label} onChange={e => setLabel(e.target.value)} placeholder="Label (e.g. Work)" className="w-full p-4 bg-white rounded-2xl border border-brand-dark/5 outline-none" />
-      <textarea value={address} onChange={e => setAddress(e.target.value)} placeholder="Full Address" className="w-full p-4 bg-white rounded-2xl border border-brand-dark/5 outline-none h-32" />
-      <button onClick={() => onAdd({ label, address, isDefault: false })} className="w-full py-4 bg-brand-primary text-white font-bold rounded-2xl">Save Address</button>
+      <div className="grid grid-cols-2 gap-3">
+        <div className="space-y-1">
+          <label className="text-[10px] font-bold uppercase tracking-widest text-brand-dark/40 ml-2">Label</label>
+          <input value={formData.label} onChange={e => setFormData({...formData, label: e.target.value})} placeholder="Home / Work" className="w-full p-4 bg-white rounded-2xl border border-brand-dark/5 outline-none text-sm font-bold" />
+        </div>
+        <div className="space-y-1">
+          <label className="text-[10px] font-bold uppercase tracking-widest text-brand-dark/40 ml-2">Floor / Apt</label>
+          <input value={formData.floor} onChange={e => setFormData({...formData, floor: e.target.value})} placeholder="4th Floor" className="w-full p-4 bg-white rounded-2xl border border-brand-dark/5 outline-none text-sm font-bold" />
+        </div>
+      </div>
+      <div className="space-y-1">
+        <label className="text-[10px] font-bold uppercase tracking-widest text-brand-dark/40 ml-2">Building Name</label>
+        <input value={formData.building} onChange={e => setFormData({...formData, building: e.target.value})} placeholder="Gourmet Heights" className="w-full p-4 bg-white rounded-2xl border border-brand-dark/5 outline-none text-sm font-bold" />
+      </div>
+      <div className="space-y-1">
+        <label className="text-[10px] font-bold uppercase tracking-widest text-brand-dark/40 ml-2">Road / Area</label>
+        <input value={formData.road} onChange={e => setFormData({...formData, road: e.target.value})} placeholder="Main Street, Sector 5" className="w-full p-4 bg-white rounded-2xl border border-brand-dark/5 outline-none text-sm font-bold" />
+      </div>
+      <div className="grid grid-cols-2 gap-3">
+        <div className="space-y-1">
+          <label className="text-[10px] font-bold uppercase tracking-widest text-brand-dark/40 ml-2">Landmark</label>
+          <input value={formData.landmark} onChange={e => setFormData({...formData, landmark: e.target.value})} placeholder="Near Park" className="w-full p-4 bg-white rounded-2xl border border-brand-dark/5 outline-none text-sm font-bold" />
+        </div>
+        <div className="space-y-1">
+          <label className="text-[10px] font-bold uppercase tracking-widest text-brand-dark/40 ml-2">State</label>
+          <input value={formData.state} onChange={e => setFormData({...formData, state: e.target.value})} placeholder="Maharashtra" className="w-full p-4 bg-white rounded-2xl border border-brand-dark/5 outline-none text-sm font-bold" />
+        </div>
+      </div>
+      <button onClick={handleSubmit} className="w-full py-4 bg-brand-primary text-white font-bold rounded-2xl shadow-lg shadow-brand-primary/20 active:scale-95 transition-transform">Save Address</button>
     </div>
   );
 };
 
 const PaymentForm = ({ onAdd }: any) => {
-  const [last4, setLast4] = useState('');
+  const [type, setType] = useState<'card' | 'upi' | 'app'>('card');
+  const [details, setDetails] = useState({ last4: '', upiId: '', appName: 'Paytm' });
+
   return (
-    <div className="space-y-4">
-      <input value={last4} onChange={e => setLast4(e.target.value)} placeholder="Last 4 Digits" maxLength={4} className="w-full p-4 bg-white rounded-2xl border border-brand-dark/5 outline-none" />
-      <button onClick={() => onAdd({ type: 'card', last4, expiry: '12/28', isDefault: false })} className="w-full py-4 bg-brand-primary text-white font-bold rounded-2xl">Add Card</button>
+    <div className="space-y-6">
+      <div className="flex gap-2">
+        {[
+          { id: 'card', icon: <CreditCard size={18} />, label: 'Card' },
+          { id: 'upi', icon: <Landmark size={18} />, label: 'UPI' },
+          { id: 'app', icon: <Smartphone size={18} />, label: 'App' }
+        ].map(t => (
+          <button 
+            key={t.id}
+            onClick={() => setType(t.id as any)}
+            className={cn(
+              "flex-1 py-3 rounded-xl flex flex-col items-center gap-1 border-2 transition-all",
+              type === t.id ? "bg-brand-primary border-brand-primary text-white shadow-lg" : "bg-white border-brand-dark/5 text-brand-dark/40"
+            )}
+          >
+            {t.icon}
+            <span className="text-[8px] font-black uppercase tracking-widest">{t.label}</span>
+          </button>
+        ))}
+      </div>
+
+      {type === 'card' && (
+        <div className="space-y-4">
+          <input value={details.last4} onChange={e => setDetails({...details, last4: e.target.value})} placeholder="Last 4 Digits" maxLength={4} className="w-full p-4 bg-white rounded-2xl border border-brand-dark/5 outline-none text-sm font-bold" />
+          <div className="grid grid-cols-2 gap-3">
+            <input placeholder="MM/YY" className="w-full p-4 bg-white rounded-2xl border border-brand-dark/5 outline-none text-sm font-bold" />
+            <input placeholder="CVV" className="w-full p-4 bg-white rounded-2xl border border-brand-dark/5 outline-none text-sm font-bold" />
+          </div>
+        </div>
+      )}
+
+      {type === 'upi' && (
+        <input value={details.upiId} onChange={e => setDetails({...details, upiId: e.target.value})} placeholder="yourname@upi" className="w-full p-4 bg-white rounded-2xl border border-brand-dark/5 outline-none text-sm font-bold" />
+      )}
+
+      {type === 'app' && (
+        <select value={details.appName} onChange={e => setDetails({...details, appName: e.target.value})} className="w-full p-4 bg-white rounded-2xl border border-brand-dark/5 outline-none text-sm font-bold appearance-none">
+          <option>Paytm</option>
+          <option>Google Pay</option>
+          <option>PhonePe</option>
+          <option>Amazon Pay</option>
+        </select>
+      )}
+
+      <button 
+        onClick={() => onAdd({ 
+          type, 
+          ...details, 
+          expiry: type === 'card' ? '12/28' : undefined,
+          isDefault: false 
+        })} 
+        className="w-full py-4 bg-brand-primary text-white font-bold rounded-2xl shadow-lg shadow-brand-primary/20 active:scale-95 transition-transform"
+      >
+        Add Payment Method
+      </button>
     </div>
   );
 };
